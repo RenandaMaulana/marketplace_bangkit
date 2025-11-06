@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Container\Attributes\DB;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -9,28 +11,28 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
- public function up()
-{
-    Schema::create('users', function (Blueprint $table) {
-        $table->id();
-        $table->string('nama');
-        $table->string('email')->unique();
-        $table->string('password');
-        $table->enum('role', ['admin', 'penjual', 'pembeli']);
-        $table->boolean('is_approved')->default(true); // tambahkan ini
-        $table->timestamps();
-    });
+    public function up()
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama');
+            $table->string('email')->unique();
+            $table->string('password');
+            $table->enum('role', ['admin', 'penjual', 'pembeli']);
+            $table->boolean('is_approved')->default(true); // tambahkan ini
+            $table->timestamps();
+        });
 
-    // Tambahkan akun admin langsung
-    DB::table('users')->insert([
-        'nama' => 'Admin1',
-        'email' => 'admin@gmail.com',
-        'password' => Hash::make('admin123'), // ganti password sesuai keinginan
-        'role' => 'admin',
-        'is_approved' => true,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
+        // Tambahkan akun admin langsung
+        // DB::table('users')->insert([
+        //     'nama' => 'Admin1',
+        //     'email' => 'admin@gmail.com',
+        //     'password' => Hash::make('admin123'), // ganti password sesuai keinginan
+        //     'role' => 'admin',
+        //     'is_approved' => true,
+        //     'created_at' => now(),
+        //     'updated_at' => now(),
+        // ]);
 
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

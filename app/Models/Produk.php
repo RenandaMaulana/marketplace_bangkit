@@ -22,7 +22,8 @@ class Produk extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function reviews() {
+    public function reviews()
+    {
         return $this->hasMany(\App\Models\Review::class);
     }
 }

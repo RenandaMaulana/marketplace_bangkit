@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Produk;
@@ -9,7 +10,8 @@ use App\Http\Controllers\Controller;
 
 class ProdukController extends Controller
 {
-    public function index() {
+    public function index()
+    {
         // --- LOGIKA INDEX DIPERBARUI ---
         if (Auth::check() && Auth::user()->role == 'admin') {
             // Admin bisa melihat semua produk, tanpa terkecuali
@@ -24,23 +26,27 @@ class ProdukController extends Controller
         return view('produk.index', compact('produks'));
     }
 
-    public function create() {
+    public function create()
+    {
         return view('produk.create');
     }
 
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
         $request->validate([
-            'nama' => 'required',
+            'nama' => 'required|unique:produks,nama',
             'deskripsi' => 'required',
             'harga' => 'required|numeric',
             'stok' => 'required|numeric',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+        ], [
+            'nama.unique' => 'Nama produk sudah terdaftar, silakan gunakan nama lain.'
         ]);
 
         $foto = null;
         if ($request->hasFile('foto')) {
             $file = $request->file('foto');
-            $foto = time().'_'.$file->getClientOriginalName();
+            $foto = time() . '_' . $file->getClientOriginalName();
             $file->move(public_path('foto_produk'), $foto);
         }
 
@@ -59,9 +65,10 @@ class ProdukController extends Controller
     }
 
     // ... (fungsi show, edit, update, destroy tidak perlu diubah)
-    public function show($id) {
+    public function show($id)
+    {
         $produk = Produk::with('reviews.user')->findOrFail($id);
-        
+
         // Tambahan: Cegah pembeli melihat detail produk yang belum disetujui
         if (!($produk->is_approved) && !(Auth::check() && in_array(Auth::user()->role, ['admin', 'penjual']))) {
             abort(404);
@@ -70,12 +77,14 @@ class ProdukController extends Controller
         return view('produk.detail', compact('produk'));
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         $produk = Produk::findOrFail($id);
         return view('produk.edit', compact('produk'));
     }
 
-    public function update(Request $request, $id) {
+    public function update(Request $request, $id)
+    {
         $request->validate([
             'nama' => 'required',
             'deskripsi' => 'required',
@@ -88,11 +97,11 @@ class ProdukController extends Controller
 
         $foto = $produk->foto;
         if ($request->hasFile('foto')) {
-            if ($foto && file_exists(public_path('foto_produk/'.$foto))) {
-                unlink(public_path('foto_produk/'.$foto));
+            if ($foto && file_exists(public_path('foto_produk/' . $foto))) {
+                unlink(public_path('foto_produk/' . $foto));
             }
             $file = $request->file('foto');
-            $foto = time().'_'.$file->getClientOriginalName();
+            $foto = time() . '_' . $file->getClientOriginalName();
             $file->move(public_path('foto_produk'), $foto);
         }
 
@@ -107,7 +116,8 @@ class ProdukController extends Controller
         return redirect()->route('produk.index')->with('success', 'Produk berhasil diperbarui.');
     }
 
-    public function destroy($id) {
+    public function destroy($id)
+    {
         Produk::destroy($id);
         return redirect()->route('produk.index')->with('success', 'Produk berhasil dihapus.');
     }
